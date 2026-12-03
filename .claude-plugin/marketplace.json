@@ -8,7 +8,7 @@
     {
       "name": "pypto-developer",
       "source": "./plugins/pypto-developer",
-      "description": "Portable Git, issue, and pull request workflows"
+      "description": "Git, issue, pull request, shared device test, and CI rerun workflows"
     },
     {
       "name": "pypto-user",

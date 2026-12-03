@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR Rerun"
+  short_description: "Preview and track CI reruns for your own open PRs"
+  default_prompt: "Use $pr-rerun to preview eligible CI reruns for my pull request."
