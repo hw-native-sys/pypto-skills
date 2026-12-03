@@ -21,6 +21,12 @@ Reusable repository development workflows:
 - `create-task` — create and update project taskboard tasks with personal API tokens
 - `read-task` — read a project task by hierarchy number without credentials
 - `track-pr` — add a PR to a project’s pending merge list with a personal API token
+- [`task-submit`](plugins/pypto-developer/skills/task-submit/SKILL.md) — submit a prepared Ascend device test, follow its logs, or reconnect to a queued task
+- [`pr-rerun`](plugins/pypto-developer/skills/pr-rerun/SKILL.md) — preview and confirm CI reruns for your own open PRs and check a rerun request
+
+These two skills use the clients available on the host. Run `task-submit` on
+the shared Ascend machine and `pr-rerun` from a machine with access to your
+team's rerun service.
 
 Repository workflows discover and honor the consumer repository's policies,
 test commands, issue forms, and commit conventions. Taskboard workflows use

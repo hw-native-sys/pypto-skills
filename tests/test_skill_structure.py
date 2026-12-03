@@ -19,7 +19,9 @@ EXPECTED_SKILLS: tuple[str, ...] = (
     "fix-pr",
     "git-commit",
     "github-pr",
+    "pr-rerun",
     "read-task",
+    "task-submit",
     "track-pr",
 )
 

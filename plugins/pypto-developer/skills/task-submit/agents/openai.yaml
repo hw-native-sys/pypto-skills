@@ -1,0 +1,4 @@
+interface:
+  display_name: "Task Submit"
+  short_description: "Run and follow Ascend tests on a shared device queue"
+  default_prompt: "Use $task-submit to run my prepared device test and report its result."

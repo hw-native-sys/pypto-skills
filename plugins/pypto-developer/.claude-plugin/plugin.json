@@ -1,6 +1,6 @@
 {
   "name": "pypto-developer",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Portable development workflows for PyPTO-related repositories",
   "author": {
     "name": "hw-native-sys",

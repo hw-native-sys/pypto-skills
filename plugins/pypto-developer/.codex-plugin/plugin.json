@@ -1,6 +1,6 @@
 {
   "name": "pypto-developer",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Portable development workflows for PyPTO-related repositories",
   "author": {
     "name": "hw-native-sys",
@@ -12,8 +12,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "PyPTO Developer",
-    "shortDescription": "Portable Git, issue, and pull request workflows.",
-    "longDescription": "Reusable development workflows shared by PyPTO-related repositories, including commits, issues, pull requests, branch cleanup, and bounded PR repair.",
+    "shortDescription": "Git, pull requests, device tests, and CI reruns.",
+    "longDescription": "Reusable PyPTO development workflows for commits, issues, pull requests, branch cleanup, bounded PR repair, shared Ascend device tests, and CI reruns.",
     "developerName": "hw-native-sys",
     "category": "Developer Tools",
     "capabilities": [],
