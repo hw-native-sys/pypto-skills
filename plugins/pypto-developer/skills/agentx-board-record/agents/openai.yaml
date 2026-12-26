@@ -1,0 +1,4 @@
+interface:
+  display_name: "Publish AgentX board record"
+  short_description: "Normalize an AgentX run and save it to the PyPTO board"
+  default_prompt: "Use $agentx-board-record to publish the specified AgentX artifact run to the taskboard AgentX board."
