@@ -27,14 +27,18 @@ EXPECTED_SKILLS: tuple[str, ...] = (
 )
 
 EXPECTED_USER_SKILLS: tuple[str, ...] = (
+    "ais-bench-eval",
     "critical-path-analysis",
     "dependency-redundancy",
     "generate-ir-trace",
     "incore-profiling",
+    "install-cann",
+    "install-pypto-stack",
     "ring-heap-scope-stats",
     "serving-e2e-profiling",
     "setup-and-run",
     "vllm-ascend-e2e-profiling",
+    "vllm-bench-perf",
 )
 
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "AISBench Accuracy Evaluation"
+  short_description: "Run dataset accuracy checks against an OpenAI-compatible endpoint"
+  default_prompt: "Use $ais-bench-eval to configure and run the requested AISBench evaluation, then diagnose its result."
