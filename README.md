@@ -42,7 +42,10 @@ User-facing workflows shared by PyPTO and pypto-lib:
 
 - `generate-ir-trace`
 - `incore-profiling`
+- `ring-heap-scope-stats`
+- `serving-e2e-profiling`
 - `setup-and-run`
+- `vllm-ascend-e2e-profiling`
 
 `setup-and-run` owns the sequence and the gates that take a new user from a
 fresh checkout to a validated model run; the consumer repository still owns its

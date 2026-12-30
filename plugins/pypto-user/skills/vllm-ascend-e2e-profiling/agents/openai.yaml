@@ -1,0 +1,4 @@
+interface:
+  display_name: "vLLM Ascend E2E Profiling"
+  short_description: "Capture and correlate per-rank vLLM-Ascend traces"
+  default_prompt: "Use $vllm-ascend-e2e-profiling to capture the requested vLLM-Ascend serving window and validate its evidence."

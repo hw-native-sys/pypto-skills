@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ring Heap Scope Stats"
+  short_description: "Measure scope heap peaks and calibrate ring capacities"
+  default_prompt: "Use $ring-heap-scope-stats to capture and analyze scope_stats evidence for the serving ring heap."

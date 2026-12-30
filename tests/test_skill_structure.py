@@ -31,7 +31,10 @@ EXPECTED_USER_SKILLS: tuple[str, ...] = (
     "dependency-redundancy",
     "generate-ir-trace",
     "incore-profiling",
+    "ring-heap-scope-stats",
+    "serving-e2e-profiling",
     "setup-and-run",
+    "vllm-ascend-e2e-profiling",
 )
 
 
