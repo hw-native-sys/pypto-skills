@@ -1,0 +1,4 @@
+interface:
+  display_name: "Install PyPTO Stack"
+  short_description: "Install and verify the selected PyPTO runtime stack"
+  default_prompt: "Use $install-pypto-stack to activate and verify the task-selected PyPTO, Simpler, PTO-ISA, and PTOAS stack."

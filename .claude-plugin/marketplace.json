@@ -13,7 +13,7 @@
     {
       "name": "pypto-user",
       "source": "./plugins/pypto-user",
-      "description": "Reusable PyPTO inspection and profiling workflows"
+      "description": "Reusable PyPTO serving evaluation, installation, inspection, and profiling workflows"
     }
   ]
 }

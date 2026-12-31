@@ -1,0 +1,4 @@
+interface:
+  display_name: "vLLM Performance Benchmark"
+  short_description: "Measure serving latency and throughput with vLLM bench"
+  default_prompt: "Use $vllm-bench-perf to run the task's frozen serving workload and report TTFT, TPOT, and throughput."
