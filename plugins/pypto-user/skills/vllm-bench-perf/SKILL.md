@@ -93,6 +93,37 @@ tokenizer. For chat, confirm actual prompt token counts after template applicati
 
 **Saving and visualizing results.** Use `--save-result --save-detailed --result-dir ./out` to persist the results, and use `--plot-timeline --plot-dataset-stats` to generate HTML charts.
 
+To feed the serving-blueprint performance contract, normalize each saved JSON
+with the bundled offline converter. It accepts one result or a JSON list, and
+can merge explicitly declared rounds/points without inventing missing values:
+
+```bash
+python "$SKILL_DIR/scripts/normalize_bench_result.py" \
+  --input ./out/result.json --output ./evidence/baseline.json \
+  --engine vllm-ascend --engine-version "$VLLM_VERSION" \
+  --workload-sha256 "$WORKLOAD_SHA256" --identity-spec-sha256 "$SPEC_SHA256"
+```
+
+The converter is fail-closed: engine/version identity, workload/spec digests,
+failed requests, missing required metrics, NaN or infinite values, and
+inconsistent point metadata are errors. Keep the raw JSON next to the normalized
+artifact.
+
+For a clean Ascend baseline, use the portable collector with an explicit launch
+or attach mode. It waits for `/health`, sends a real completion probe, performs
+declared warmups, records each `vllm bench` exit code, and never adds a profiler
+configuration:
+
+```bash
+bash "$SKILL_DIR/scripts/collect_vllm_ascend_baseline.sh" \
+  --model "$MODEL" --port "$PORT" --output-dir "$EVIDENCE_DIR" \
+  --launch-cmd "$LAUNCH_CMD" --input-len 1024 --output-len 128 \
+  --num-prompts 200 --max-concurrency 16 --rounds 3
+```
+
+Use `--attach-url` instead of `--launch-cmd` when the service is managed by the
+caller. The collector does not select devices, model paths, or scheduler queues.
+
 **Reported metrics.** Successful requests; benchmark duration; request throughput (req/s); output token throughput (tok/s); total token throughput; **TTFT** (mean, median, and p99); **TPOT** (mean, median, and p99); and **ITL** (mean, median, and p99).
 
 ## 5. `vllm bench throughput` — offline throughput
