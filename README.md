@@ -41,6 +41,7 @@ User-facing workflows shared by PyPTO and pypto-lib:
 
 - `generate-ir-trace`
 - `incore-profiling`
+- [`pypto-run-op`](plugins/pypto-user/skills/pypto-run-op/SKILL.md) — verify a source build, select the runtime, and run an operator against its numerical reference
 - `setup-and-run`
 
 `setup-and-run` owns the sequence and the gates that take a new user from a

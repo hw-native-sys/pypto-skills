@@ -30,6 +30,7 @@ EXPECTED_USER_SKILLS: tuple[str, ...] = (
     "dependency-redundancy",
     "generate-ir-trace",
     "incore-profiling",
+    "pypto-run-op",
     "setup-and-run",
 )
 

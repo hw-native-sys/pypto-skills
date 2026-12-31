@@ -1,0 +1,4 @@
+interface:
+  display_name: "PyPTO 算子运行与验证"
+  short_description: "适配 PyPTO 与 pypto-lib 测试环境，执行算子并校验精度"
+  default_prompt: "使用 $pypto-run-op 运行指定算子并验证精度。若无法确定目标平台、运行时或 SDK，请列出候选项让我选择。"
