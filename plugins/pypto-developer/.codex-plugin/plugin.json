@@ -1,19 +1,19 @@
 {
   "name": "pypto-developer",
   "version": "0.3.2",
-  "description": "Portable development workflows for PyPTO-related repositories",
+  "description": "Portable development and AgentX board-recording workflows for PyPTO-related repositories",
   "author": {
     "name": "hw-native-sys",
     "url": "https://github.com/hw-native-sys"
   },
   "homepage": "https://github.com/hw-native-sys/pypto-skills",
   "repository": "https://github.com/hw-native-sys/pypto-skills",
-  "keywords": ["development", "git", "github", "pypto"],
+  "keywords": ["development", "git", "github", "agentx", "aiperf", "pypto"],
   "skills": "./skills/",
   "interface": {
     "displayName": "PyPTO Developer",
-    "shortDescription": "Git, pull requests, device tests, and CI reruns.",
-    "longDescription": "Reusable PyPTO development workflows for commits, issues, pull requests, branch cleanup, bounded PR repair, shared Ascend device tests, and CI reruns.",
+    "shortDescription": "Git, pull requests, AgentX board records, device tests, and CI reruns.",
+    "longDescription": "Reusable PyPTO development workflows for commits, issues, pull requests, branch cleanup, bounded PR repair, AgentX/AIPerf board records, shared Ascend device tests, and CI reruns.",
     "developerName": "hw-native-sys",
     "category": "Developer Tools",
     "capabilities": [],

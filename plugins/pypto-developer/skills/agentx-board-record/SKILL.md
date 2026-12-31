@@ -75,3 +75,7 @@ Return the board URL, the normalized benchmark ID, the identity values, the
 primary metrics and units, and whether the record was newly created or already
 existed. Mention any source fields that were unavailable rather than filling
 them with zero.
+
+## Scope and test boundary
+
+Never run the full system-test suite locally. Run only checks directly relevant to the changed or requested scope, and use CI for the full system-test suite.

@@ -11,6 +11,7 @@ own repositories.
 
 Reusable repository development workflows:
 
+- [`agentx-board-record`](plugins/pypto-developer/skills/agentx-board-record/SKILL.md) — publish a completed AgentX/AIPerf result to the board with the user's personal API token
 - `clean-branches`
 - `github-pr`
 - `fix-pr`

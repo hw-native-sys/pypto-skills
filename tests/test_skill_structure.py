@@ -11,6 +11,7 @@ from tests.skill_assertions import (
 )
 
 EXPECTED_SKILLS: tuple[str, ...] = (
+    "agentx-board-record",
     "auto-pr",
     "clean-branches",
     "create-issue",
