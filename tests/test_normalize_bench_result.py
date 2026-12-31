@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import math
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -88,6 +90,18 @@ class NormalizeBenchResultTests(unittest.TestCase):
         self.assertEqual(case["concurrency"], 4)
         self.assertEqual(case["rounds"][0]["warmup_requests"], 2)
 
+    def test_derives_failed_count_from_num_prompts(self) -> None:
+        value = result()
+        del value["failed"]
+        value["num_prompts"] = 2
+        normalized = normalize_bench_result.normalize(value)
+        self.assertEqual(normalized["cases"][0]["rounds"][0]["failed_requests"], 0)
+
+        inconsistent = result()
+        inconsistent["num_prompts"] = 3
+        with self.assertRaises(normalize_bench_result.NormalizationError):
+            normalize_bench_result.normalize(inconsistent)
+
     def test_rejects_failure_missing_metric_and_nonfinite(self) -> None:
         failed = result()
         failed["failed"] = 1
@@ -135,6 +149,28 @@ class NormalizeBenchResultTests(unittest.TestCase):
         del value["engine_version"]
         with self.assertRaises(normalize_bench_result.NormalizationError):
             normalize_bench_result.normalize(value)
+
+    def test_rejects_inconsistent_engine_identity(self) -> None:
+        other_engine = result()
+        other_engine["engine"] = "other-engine"
+        with self.assertRaises(normalize_bench_result.NormalizationError):
+            normalize_bench_result.normalize([result(), other_engine])
+
+        other_version = result()
+        other_version["engine_version"] = "v0.31.0"
+        with self.assertRaises(normalize_bench_result.NormalizationError):
+            normalize_bench_result.normalize([result(), other_version])
+
+    def test_rejects_output_path_that_is_an_input(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            input_path = Path(directory) / "result.json"
+            input_path.write_text(json.dumps(result()), encoding="utf-8")
+            self.assertEqual(
+                normalize_bench_result.main(
+                    ["--input", str(input_path), "--output", str(input_path)]
+                ),
+                2,
+            )
 
 
 if __name__ == "__main__":

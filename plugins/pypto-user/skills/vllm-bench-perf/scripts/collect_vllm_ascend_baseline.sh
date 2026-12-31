@@ -76,6 +76,10 @@ done
 [[ -z "$launch_cmd" || -n "$port" ]] || { echo "--port is required with --launch-cmd" >&2; usage >&2; exit 2; }
 [[ "$max_concurrency" =~ ^[1-9][0-9]*$ ]] || { echo "--max-concurrency must be a positive integer" >&2; usage >&2; exit 2; }
 [[ "$launch_cmd" != *"--profiler-config"* ]] || { echo "clean baseline launch must not contain --profiler-config" >&2; exit 2; }
+case "$endpoint" in
+  /v1/completions|/v1/chat/completions) ;;
+  *) echo "--endpoint must be /v1/completions or /v1/chat/completions" >&2; exit 2 ;;
+esac
 [[ "$rounds" =~ ^[1-9][0-9]*$ && "$num_warmups" =~ ^[0-9]+$ && "$ready_timeout" =~ ^[1-9][0-9]*$ ]] || {
   echo "rounds, num-warmups, and ready-timeout must be positive integers (warmups may be zero)" >&2; exit 2;
 }
@@ -102,13 +106,13 @@ service_pid=""
 if [[ -n "$launch_cmd" ]]; then
   base_url="http://127.0.0.1:$port"
   printf 'launch_cmd=%s\n' "$launch_cmd" > "$output_dir/launch-command.txt"
-  bash -c "$launch_cmd" > "$output_dir/service.log" 2>&1 &
+  setsid bash -c "$launch_cmd" > "$output_dir/service.log" 2>&1 &
   service_pid=$!
 fi
 
 cleanup() {
   if [[ -n "$service_pid" ]] && kill -0 "$service_pid" 2>/dev/null; then
-    kill "$service_pid" 2>/dev/null || true
+    kill -- -"$service_pid" 2>/dev/null || true
     wait "$service_pid" 2>/dev/null || true
   fi
 }
@@ -129,8 +133,12 @@ if ((ready == 0)); then
   exit 1
 fi
 
-probe_payload=$(printf '{"model":"%s","messages":[{"role":"user","content":"ping"}],"max_tokens":1}' "$model")
-probe_url="$base_url/v1/chat/completions"
+if [[ "$endpoint" == "/v1/completions" ]]; then
+  probe_payload=$(python3 -c 'import json, sys; print(json.dumps({"model": sys.argv[1], "prompt": "ping", "max_tokens": 1}))' "$model")
+else
+  probe_payload=$(python3 -c 'import json, sys; print(json.dumps({"model": sys.argv[1], "messages": [{"role": "user", "content": "ping"}], "max_tokens": 1}))' "$model")
+fi
+probe_url="$base_url$endpoint"
 set +e
 curl -fsS --noproxy '*' --connect-timeout 5 --max-time 30 "$probe_url" \
   -H 'Content-Type: application/json' -d "$probe_payload" \

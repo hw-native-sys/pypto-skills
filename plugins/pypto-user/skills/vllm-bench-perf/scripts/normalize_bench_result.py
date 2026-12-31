@@ -159,10 +159,25 @@ def _round(record: dict[str, Any], overrides: dict[str, Any]) -> tuple[tuple[str
     _finite(record, "input")
     completed = _lookup(record, ("successful_requests", "completed", "success_count"), default=MISSING)
     failed = _lookup(record, ("failed_requests", "failed", "failure_count"), default=MISSING)
-    if completed is MISSING or failed is MISSING:
-        raise NormalizationError("successful/completed and failed request counts are required")
+    total = _lookup(record, ("num_prompts",), default=MISSING)
+    if completed is MISSING:
+        raise NormalizationError("successful/completed request count is required")
     completed = _integer(completed, "successful_requests", minimum=1)
-    failed = _integer(failed, "failed_requests", minimum=0)
+    if failed is MISSING:
+        if total is MISSING:
+            raise NormalizationError(
+                "failed request count or num_prompts is required"
+            )
+        total = _integer(total, "num_prompts", minimum=completed)
+        failed = total - completed
+    else:
+        failed = _integer(failed, "failed_requests", minimum=0)
+        if total is not MISSING:
+            total = _integer(total, "num_prompts", minimum=completed)
+            if total != completed + failed:
+                raise NormalizationError(
+                    "num_prompts must equal successful and failed request counts"
+                )
     errors = _lookup(record, ("errors", "failures"), default=[])
     failed_by_status = _lookup(record, ("failed_by_status",), default={})
     if not isinstance(failed_by_status, dict):
@@ -259,10 +274,28 @@ def normalize(
     source = records[0]
     workload_values = set()
     spec_values = set()
+    engine_values: set[str] = set()
+    version_values: set[str] = set()
+    missing_engine = False
+    missing_version = False
     for record in records:
         profiling = _lookup(record, ("profiling_enabled", "profile"), default=False)
         if profiling not in (False, "false", "False", "0", "no"):
             raise NormalizationError("profiling-enabled results cannot be used as a clean baseline")
+        record_engine = _lookup(record, ("engine",), default=MISSING)
+        if record_engine is MISSING:
+            missing_engine = True
+        elif not isinstance(record_engine, str) or not record_engine.strip():
+            raise NormalizationError("engine must be a non-empty string")
+        else:
+            engine_values.add(record_engine.strip())
+        record_version = _lookup(record, ("engine_version", "vllm_version"), default=MISSING)
+        if record_version is MISSING:
+            missing_version = True
+        elif not isinstance(record_version, str) or not record_version.strip():
+            raise NormalizationError("engine_version must be a non-empty string")
+        else:
+            version_values.add(record_version.strip())
         workload_value = _lookup(record, ("workload_sha256",), default=MISSING)
         if workload_value is MISSING and isinstance(record.get("identity"), dict):
             workload_value = record["identity"].get("workload_sha256", MISSING)
@@ -276,6 +309,14 @@ def normalize(
             spec_values.add(spec_value)
     if len(workload_values) > 1 or len(spec_values) > 1:
         raise NormalizationError("benchmark rounds disagree on workload or spec identity")
+    if len(engine_values) > 1 or len(version_values) > 1:
+        raise NormalizationError("benchmark rounds disagree on engine identity")
+    if engine is None and missing_engine:
+        raise NormalizationError("engine must be present in every benchmark round or passed as an override")
+    if engine_version is None and missing_version:
+        raise NormalizationError(
+            "engine_version must be present in every benchmark round or passed as an override"
+        )
     for record in records:
         key, round_ = _round(record, overrides)
         normalized.setdefault(key, []).append(round_)
@@ -305,8 +346,8 @@ def normalize(
             "output_tokens": output,
             "rounds": rounds,
         })
-    source_engine = engine or _lookup(source, ("engine",), default=MISSING)
-    source_version = engine_version or _lookup(
+    source_engine = engine if engine is not None else _lookup(source, ("engine",), default=MISSING)
+    source_version = engine_version if engine_version is not None else _lookup(
         source, ("engine_version", "vllm_version"), default=MISSING
     )
     if not isinstance(source_engine, str) or not source_engine.strip():
@@ -315,6 +356,10 @@ def normalize(
         raise NormalizationError(
             "engine_version is required; pass --engine-version or save it in the result"
         )
+    if engine_values and source_engine.strip() not in engine_values:
+        raise NormalizationError("engine override differs from source evidence")
+    if version_values and source_version.strip() not in version_values:
+        raise NormalizationError("engine_version override differs from source evidence")
     return {
         "identity": identity,
         "engine": source_engine.strip(),
@@ -363,6 +408,10 @@ def main(argv: list[str] | None = None) -> int:
         args.output = args.positional[-1]
     if not args.inputs or args.output is None:
         parser.error("--input and --output are required")
+    output_path = args.output.resolve()
+    if output_path in {path.resolve() for path in args.inputs}:
+        print("normalize error: --output must not overwrite an input path", file=sys.stderr)
+        return 2
     try:
         value = normalize(
             _load(args.inputs),
