@@ -36,7 +36,7 @@ vllm bench serve --help        # confirm that the CLI is available
 
 The selected wheel can bring substantial torch/backend dependencies. A source
 checkout may provide `benchmarks/benchmark_serving.py` as a lighter client;
-the `pypto-serving` variant requires only `httpx` and `aiohttp`. Verify that
+in vLLM source checkouts it requires only `httpx` and `aiohttp`. Verify that
 revision's requirements and help before using it. Record client revision,
 invocation and actual versions with the results.
 
