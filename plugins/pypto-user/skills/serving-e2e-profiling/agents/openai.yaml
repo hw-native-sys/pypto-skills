@@ -1,0 +1,4 @@
+interface:
+  display_name: "Serving E2E Profiling"
+  short_description: "Correlate serving and native host timelines"
+  default_prompt: "Use $serving-e2e-profiling to capture, merge, and analyze the serving host timeline for this request window."
